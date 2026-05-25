@@ -1,0 +1,236 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no"><title>合合萌岛</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:PingFang SC,Microsoft YaHei,-apple-system,sans-serif;background:linear-gradient(180deg,#FFF5F5,#FFE4EC,#E8F4FD);min-height:100vh;color:#4A4A4A;overflow-x:hidden}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(255,255,255,0.88);position:sticky;top:0;z-index:10}
+.lv{background:linear-gradient(135deg,#FF9A9E,#FAD0C4);color:#fff;border-radius:20px;padding:4px 16px;font-size:13px;font-weight:700}
+.res{display:flex;gap:8px}
+.res span{background:rgba(255,255,255,0.6);padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap}
+.btns{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.btns button{flex:1;min-width:80px;border:none;border-radius:24px;padding:10px 8px;font-size:12px;font-weight:600;cursor:pointer;color:#fff}
+.b1{background:linear-gradient(135deg,#A8EDEA,#FED6E3)}
+.b2{background:linear-gradient(135deg,#FF9A9E,#FAD0C4)}
+.b3{background:#e8e8e8;color:#888;font-size:11px;border-radius:16px;padding:5px 12px}
+.selbar{text-align:center;padding:4px 16px;font-size:13px;color:#FF6B8A;min-height:22px}
+.board{display:flex;flex-wrap:wrap;gap:8px;padding:12px;justify-content:center}
+.cell{width:70px;height:100px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:36px;background:rgba(255,255,255,0.75);border:2px solid #f0f0f0;cursor:pointer;transition:all 0.15s;position:relative}
+.cell:active{transform:scale(0.92)}
+.cell.sel{border-color:#FF6B8A;box-shadow:0 0 18px rgba(255,107,138,0.5);transform:scale(1.06)}
+.cell .nm{font-size:10px;color:#777;font-weight:600;margin-top:2px}
+.cell .pr{font-size:9px;color:#FF6B8A;margin-top:1px}
+.empty{background:rgba(255,255,255,0.25);border:2px dashed #FFD0D8;color:#FFD0D8;font-size:28px;font-weight:300}
+.tabs{display:flex;gap:0;background:rgba(255,255,255,0.6);margin:12px 16px;border-radius:14px;overflow:hidden}
+.tab{flex:1;text-align:center;padding:12px 4px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#999}
+.tab.act{background:linear-gradient(135deg,#FF9A9E,#FAD0C4);color:#fff}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.45);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal>div{background:#fff;border-radius:22px;padding:36px;text-align:center;max-width:300px;animation:pop 0.25s}
+@keyframes pop{from{transform:scale(0.8);opacity:0}to{transform:scale(1);opacity:1}}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.78);color:#fff;padding:14px 32px;border-radius:24px;font-size:15px;z-index:200;pointer-events:none;opacity:0;transition:opacity 0.25s}
+.toast.show{opacity:1}
+.rank-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(255,255,255,0.8);border-radius:12px;margin:8px 16px}
+.rank-item.me{background:#FFF5F5;border:2px solid #FFB6C1}
+.rank-num{font-size:22px;width:36px;text-align:center}
+.rank-name{font-weight:600;font-size:15px;flex:1}
+.rank-sub{font-size:12px;color:#999}
+.rank-val{font-size:18px;font-weight:800;color:#FF6B8A}
+.coll-grid{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+.coll-cell{width:calc(20% - 7px);text-align:center;padding:12px 0;border-radius:12px;background:rgba(255,255,255,0.75);font-size:30px}
+.coll-cell.locked{opacity:0.2;filter:grayscale(1)}
+.coll-cell .cn{font-size:11px;color:#666;font-weight:600;margin-top:4px}
+.shop-grid{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px}
+.shop-card{width:calc(50% - 5px);background:rgba(255,255,255,0.88);border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer}
+.shop-card:active{transform:scale(0.94)}
+.si{font-size:44px}.sn{font-size:15px;font-weight:600;margin:6px 0}.sp{font-size:20px;font-weight:800;color:#FF6B8A}
+.hint{text-align:center;font-size:12px;color:#bbb;padding:8px 16px}
+</style></head>
+<body>
+<div class="topbar"><div class="lv">Lv.<span id="lv">1</span></div><div class="res"><span>❤️ <span id="hr">100</span></span><span>💎 <span id="dm">10</span></span><span>⚡ <span id="en">10</span>/<span id="me">30</span></span></div></div>
+<div class="btns"><button class="b1" onclick="autoMerge()">🔄 一键合成</button><button class="b2" onclick="gacha('heart')">🎴 抽卡</button><button class="b1" onclick="gacha('diamond')">💎 高级抽</button><button class="b1" onclick="signIn()">📅 签到</button></div>
+<div class="selbar" id="selbar"></div>
+<div class="tabs"><button class="tab act" onclick="showTab('game',this)">🏝️ 萌岛</button><button class="tab" onclick="showTab('coll',this)">📖 图鉴</button><button class="tab" onclick="showTab('rank',this)">🏆 排行</button><button class="tab" onclick="showTab('team',this)">🏰 组队</button><button class="tab" onclick="showTab('shop',this)">🛒 商店</button></div>
+<div id="gameTab"><div class="board" id="board"></div><div class="hint">💡 选中萌宠 → 再点相同萌宠合成进化</div></div>
+<div id="collTab" style="display:none"></div>
+<div id="rankTab" style="display:none"></div>
+<div id="teamTab" style="display:none"></div>
+<div id="shopTab" style="display:none"></div>
+<div id="modal" class="modal" style="display:none" onclick="this.style.display='none'"><div onclick="event.stopPropagation()" id="modalContent"></div></div>
+<div id="toast" class="toast"></div>
+<script>
+var E={water:{color:'#7EC8E3'},fire:{color:'#F4A460'},grass:{color:'#7ECB76'},light:{color:'#FFD700'},dark:{color:'#6C5DA7'}};
+var PETS=[{id:'water_1',el:'water',tier:1,name:'泡泡',emoji:'🫧',produce:1,mergeTo:'water_2'},{id:'water_2',el:'water',tier:2,name:'海星',emoji:'🌟',produce:2,mergeTo:'water_3'},{id:'water_3',el:'water',tier:3,name:'海豚',emoji:'🐬',produce:4,mergeTo:'water_4'},{id:'water_4',el:'water',tier:4,name:'鲸鱼',emoji:'🐋',produce:8,mergeTo:'water_5'},{id:'water_5',el:'water',tier:5,name:'龙神',emoji:'🐉',produce:16,mergeTo:null},{id:'fire_1',el:'fire',tier:1,name:'火苗',emoji:'🔥',produce:1,mergeTo:'fire_2'},{id:'fire_2',el:'fire',tier:2,name:'火狐',emoji:'🦊',produce:2,mergeTo:'fire_3'},{id:'fire_3',el:'fire',tier:3,name:'凤凰',emoji:'🦅',produce:4,mergeTo:'fire_4'},{id:'fire_4',el:'fire',tier:4,name:'炎魔',emoji:'👹',produce:8,mergeTo:'fire_5'},{id:'fire_5',el:'fire',tier:5,name:'朱雀',emoji:'🔴',produce:16,mergeTo:null},{id:'grass_1',el:'grass',tier:1,name:'种子',emoji:'🌱',produce:1,mergeTo:'grass_2'},{id:'grass_2',el:'grass',tier:2,name:'蘑菇',emoji:'🍄',produce:2,mergeTo:'grass_3'},{id:'grass_3',el:'grass',tier:3,name:'树灵',emoji:'🌳',produce:4,mergeTo:'grass_4'},{id:'grass_4',el:'grass',tier:4,name:'花仙',emoji:'🌸',produce:8,mergeTo:'grass_5'},{id:'grass_5',el:'grass',tier:5,name:'森灵',emoji:'🦄',produce:16,mergeTo:null},{id:'light_1',el:'light',tier:1,name:'星光',emoji:'⭐',produce:1,mergeTo:'light_2'},{id:'light_2',el:'light',tier:2,name:'云朵',emoji:'☁️',produce:2,mergeTo:'light_3'},{id:'light_3',el:'light',tier:3,name:'天使',emoji:'👼',produce:4,mergeTo:'light_4'},{id:'light_4',el:'light',tier:4,name:'独角兽',emoji:'🦄',produce:8,mergeTo:'light_5'},{id:'light_5',el:'light',tier:5,name:'圣灵',emoji:'👑',produce:16,mergeTo:null},{id:'dark_1',el:'dark',tier:1,name:'暗影',emoji:'👻',produce:1,mergeTo:'dark_2'},{id:'dark_2',el:'dark',tier:2,name:'蝙蝠',emoji:'🦇',produce:2,mergeTo:'dark_3'},{id:'dark_3',el:'dark',tier:3,name:'幽灵',emoji:'👾',produce:4,mergeTo:'dark_4'},{id:'dark_4',el:'dark',tier:4,name:'梦魇',emoji:'🧛',produce:8,mergeTo:'dark_5'},{id:'dark_5',el:'dark',tier:5,name:'冥神',emoji:'💀',produce:16,mergeTo:null}];
+
+var gd={board:[],hearts:100,diamonds:10,energy:10,maxEnergy:30,level:1,exp:0,totalMerges:0,discovered:{},collection:{},lastSignIn:'',signStreak:0};
+var sel=-1;
+
+function log(m){console.log(m)}
+log('Script loaded');
+try{var raw=localStorage.getItem('mpv3');if(raw){var d=JSON.parse(raw);for(var k in d)gd[k]=d[k];log('Data loaded');}}catch(e){log('Load error: '+e)}
+function save(){try{localStorage.setItem('mpv3',JSON.stringify(gd))}catch(e){}}
+function ui(){document.getElementById('lv').textContent=gd.level;document.getElementById('hr').textContent=gd.hearts;document.getElementById('dm').textContent=gd.diamonds;document.getElementById('en').textContent=gd.energy;document.getElementById('me').textContent=gd.maxEnergy}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1600)}
+
+function findPet(id){for(var i=0;i<PETS.length;i++){if(PETS[i].id===id)return PETS[i];}return null;}
+
+function renderBoard(){
+log('renderBoard called, board length='+gd.board.length);
+var b=document.getElementById('board');b.innerHTML='';
+for(var i=0;i<25;i++){
+var d=document.createElement('div');
+var isFilled=i<gd.board.length;
+d.className='cell'+(isFilled?'':' empty');
+if(isFilled){
+var item=gd.board[i],pet=findPet(item.pid);
+if(pet){
+d.style.background='linear-gradient(135deg,'+E[pet.el].color+',rgba(255,255,255,0.85))';d.innerHTML='<span>'+pet.emoji+'</span><span class="nm">'+pet.name+'</span><span class="pr">❤+'+pet.produce+'/分</span>';
+if(item.bid===sel)d.classList.add('sel');
+}
+(function(idx){d.onclick=function(){log('Cell '+idx+' clicked');cellTap(idx);}})(i);
+}else{
+d.textContent='+';
+d.onclick=function(){sel=-1;renderBoard();}
+}
+b.appendChild(d);
+}
+if(sel>=0){var sitem=null;for(var j=0;j<gd.board.length;j++){if(gd.board[j].bid===sel){sitem=gd.board[j];break;}}if(sitem){var sp=findPet(sitem.pid);if(sp)document.getElementById('selbar').innerHTML='已选中：'+sp.emoji+' '+sp.name+' <button class="b3" onclick="sell()">💰出售 +'+(sp.tier*10)+'❤️</button>';}}
+else{document.getElementById('selbar').textContent='👆 选中萌宠，再点相同萌宠合成进化';}
+}
+
+function cellTap(idx){
+log('cellTap idx='+idx+' boardLen='+gd.board.length);
+if(idx>=gd.board.length){sel=-1;renderBoard();return;}
+var bid=gd.board[idx].bid;
+if(sel===-1){sel=bid;renderBoard();return;}
+if(sel===bid){sel=-1;renderBoard();return;}
+var r=merge(sel,bid);
+if(r.ok){sel=-1;save();renderBoard();ui();showModal('🎉合成成功！<br><span style="font-size:70px">'+r.pet.emoji+'</span><br><span style="font-size:22px">'+r.pet.name+'</span><br><span style="color:#FFB800">+'+r.reward+'❤️</span>')}
+else{sel=bid;renderBoard();toast(r.msg)}
+}
+
+function merge(bid1,bid2){
+var i1=-1,i2=-1;
+for(var i=0;i<gd.board.length;i++){if(gd.board[i].bid===bid1)i1=i;if(gd.board[i].bid===bid2)i2=i;}
+if(i1<0||i2<0)return{ok:false,msg:'萌宠不在了'};
+if(gd.board[i1].pid!==gd.board[i2].pid)return{ok:false,msg:'两只不一样，不能合成'};
+var pet=findPet(gd.board[i1].pid);
+if(!pet||!pet.mergeTo)return{ok:false,msg:'已满级'};
+var result=findPet(pet.mergeTo);
+if(!result)return{ok:false,msg:'无法合成'};
+var hi=Math.max(i1,i2),li=Math.min(i1,i2);
+gd.board.splice(hi,1);gd.board.splice(li,1);
+gd.board.push({pid:result.id,bid:Date.now()+Math.random()});
+gd.discovered[result.id]=true;gd.collection[result.id]=(gd.collection[result.id]||0)+1;
+gd.hearts+=result.tier*5;gd.totalMerges++;gd.exp+=result.tier*10;
+while(gd.exp>=gd.level*100){gd.exp-=gd.level*100;gd.level++;gd.maxEnergy+=2;gd.energy=gd.maxEnergy}
+return{ok:true,pet:result,reward:result.tier*5}
+}
+
+function autoMerge(){
+var merged=true,ct=0;
+while(merged){merged=false;
+var map={};for(var i=0;i<gd.board.length;i++){var p=gd.board[i].pid;map[p]=(map[p]||0)+1}
+for(var pid in map){if(map[pid]>=2){var pet=findPet(pid);if(pet&&pet.mergeTo){var bs=[];for(var j=0;j<gd.board.length&&bs.length<2;j++){if(gd.board[j].pid===pid)bs.push(gd.board[j].bid)}
+var r=merge(bs[0],bs[1]);if(r.ok){ct++;merged=true;break}}}}
+}
+if(ct>0){save();renderBoard();ui();toast('一键合成 '+ct+' 次！')}else{toast('没有可合成的')}
+sel=-1
+}
+
+function gacha(type){
+var cost=type==='heart'?50:1,cur=type==='heart'?'hearts':'diamonds',cn=type==='heart'?'爱心':'钻石';
+if(gd[cur]<cost){toast(cn+'不足');return}
+if(type==='heart'&&gd.energy<1){toast('体力不足');return}
+if(gd.board.length>=25){toast('棋盘满了');return}
+gd[cur]-=cost;if(type==='heart')gd.energy--;
+var tier,r=Math.random();
+if(type==='heart')tier=r<0.65?1:(r<0.9?2:3);
+else tier=r<0.5?2:(r<0.85?3:4);
+var cand=[];for(var i=0;i<PETS.length;i++){if(PETS[i].tier===tier)cand.push(PETS[i])}
+var pet=cand[Math.floor(Math.random()*cand.length)];
+gd.board.push({pid:pet.id,bid:Date.now()+Math.random()});
+gd.discovered[pet.id]=true;gd.collection[pet.id]=(gd.collection[pet.id]||0)+1;
+save();renderBoard();ui();
+var tn=['','普通','稀有','史诗','传说','神话'][tier];
+showModal('✨新萌宠！<br><span style="font-size:70px">'+pet.emoji+'</span><br>'+pet.name+'<br><span style="color:#FFB800">'+tn+'</span>')
+}
+
+function sell(){
+if(sel<0)return;var idx=-1;
+for(var i=0;i<gd.board.length;i++){if(gd.board[i].bid===sel)idx=i}
+if(idx<0)return;var pet=findPet(gd.board[idx].pid);if(!pet)return;
+gd.hearts+=pet.tier*10;gd.board.splice(idx,1);sel=-1;save();renderBoard();ui();
+toast('出售 +'+pet.tier*10+'❤️')
+}
+
+function signIn(){
+var today=new Date().toDateString();
+if(gd.lastSignIn===today){toast('今天已签到~');return}
+var yest=new Date(Date.now()-86400000).toDateString();
+gd.signStreak=(gd.lastSignIn===yest)?Math.min(gd.signStreak+1,6):0;
+var rw=[100,150,200,250,300,400,500][gd.signStreak];
+gd.hearts+=rw;gd.diamonds+=1;gd.lastSignIn=today;save();ui();
+toast('签到成功！+'+rw+'❤️ +1💎（第'+(gd.signStreak+1)+'天）')
+}
+
+function showModal(h){document.getElementById('modalContent').innerHTML=h;document.getElementById('modal').style.display='flex'}
+
+function renderColl(){
+var c=document.getElementById('collTab'),disc=Object.keys(gd.discovered).length,pct=Math.floor(disc/PETS.length*100);
+c.innerHTML='<div style="text-align:center;padding:20px;background:rgba(255,255,255,0.85);margin:0 16px;border-radius:18px"><div style="font-size:22px;font-weight:700;color:#FF6B8A">📖萌宠图鉴 '+disc+'/'+PETS.length+'</div><div style="height:14px;background:#FFE4EC;border-radius:7px;margin:12px 0"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#FF9A9E,#FF6B8A);border-radius:7px"></div></div><div style="font-size:13px;color:#aaa">'+pct+'%</div></div><div class="coll-grid">';
+for(var i=0;i<PETS.length;i++){var p=PETS[i],got=gd.discovered[p.id];c.innerHTML+='<div class="coll-cell'+(got?'':' locked')+'"><div>'+(got?p.emoji:'❓')+'</div><div class="cn">'+(got?p.name:'???')+'</div></div>'}
+c.innerHTML+='</div>'
+}
+
+function renderRank(){
+var c=document.getElementById('rankTab'),mp=gd.totalMerges*2+gd.level*10;
+for(var i=0;i<gd.board.length;i++){var p=findPet(gd.board[i].pid);if(p)mp+=p.tier*5}
+var all=[{name:'你',av:'👤',pw:mp,lv:gd.level,me:true},{name:'小明',av:'🐱',pw:mp+120,lv:gd.level+2},{name:'小红',av:'🐰',pw:mp+85,lv:gd.level+1},{name:'小刚',av:'🐶',pw:mp+40,lv:gd.level+1},{name:'小美',av:'🦊',pw:mp+25,lv:gd.level}];
+all.sort(function(a,b){return b.pw-a.pw});
+var h='<div style="text-align:center;padding:16px"><span style="font-size:22px;font-weight:700;color:#FF6B8A">🏆好友排行榜</span></div>';
+for(var i=0;i<all.length;i++){var r=all[i];h+='<div class="rank-item'+(r.me?' me':'')+'"><span class="rank-num">'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1))+'</span><span style="font-size:32px">'+r.av+'</span><span class="rank-name">'+r.name+' <span class="rank-sub">Lv.'+r.lv+'</span></span><span class="rank-val">'+r.pw+'</span>'+(r.me?'<span style="background:#FF6B8A;color:#fff;padding:2px 10px;border-radius:12px;font-size:11px">我</span>':'')+'</div>'}
+c.innerHTML=h
+}
+
+function renderTeam(){
+var c=document.getElementById('teamTab');
+c.innerHTML='<div style="text-align:center;padding:20px"><div style="font-size:26px;font-weight:700;color:#FF6B8A">🏰组队闯关</div><div style="font-size:14px;color:#999;margin-top:6px">邀请好友组队挑战副本</div></div>';
+var ds=[{n:'星之森',e:'🌳',d:1,lv:1,r:'种子萌宠',p:12},{n:'烈焰洞',e:'🔥',d:2,lv:3,r:'火狐萌宠',p:8},{n:'深海渊',e:'🌊',d:3,lv:5,r:'海豚萌宠',p:5},{n:'苍穹殿',e:'✨',d:4,lv:8,r:'传说宝箱',p:3},{n:'暗影城',e:'🌙',d:5,lv:12,r:'神话宝箱',p:2}];
+for(var i=0;i<ds.length;i++){var d=ds[i];c.innerHTML+='<div style="display:flex;align-items:center;gap:16px;background:rgba(255,255,255,0.85);border-radius:16px;padding:16px;margin:0 16px 12px"><span style="font-size:44px">'+d.e+'</span><div style="flex:1"><div style="font-size:18px;font-weight:700">'+d.n+'</div><div style="font-size:12px;color:#999">需要 Lv.'+d.lv+'</div><div style="font-size:13px;color:#FFB800">🎁'+d.r+'</div></div><span style="font-size:12px;color:#bbb">'+d.p+'人在线</span></div>'}
+c.innerHTML+='<div style="display:flex;gap:12px;padding:12px 16px"><button class="b2" style="flex:1;padding:14px;border:none;border-radius:24px;color:#fff;font-size:14px;font-weight:600" onclick="toast(\'房间创建成功！码：ABC123\')">🏠创建房间</button><button class="b1" style="flex:1;padding:14px;border:none;border-radius:24px;color:#fff;font-size:14px;font-weight:600" onclick="toast(\'已加入！\')">🔑加入房间</button></div>'
+}
+
+function renderShop(){
+var c=document.getElementById('shopTab');
+c.innerHTML='<div style="display:flex;gap:10px;padding:12px 16px"><span style="background:rgba(255,255,255,0.85);padding:10px 20px;border-radius:22px;font-size:14px;font-weight:600">❤️'+gd.hearts+'</span><span style="background:rgba(255,255,255,0.85);padding:10px 20px;border-radius:22px;font-size:14px;font-weight:600">💎'+gd.diamonds+'</span><span style="background:rgba(255,255,255,0.85);padding:10px 20px;border-radius:22px;font-size:14px;font-weight:600">⚡'+gd.energy+'/'+gd.maxEnergy+'</span></div><div style="font-size:20px;font-weight:700;color:#FF6B8A;padding:16px 16px 8px">🎁每日特惠</div><div class="shop-grid">';
+[{i:'⚡',n:'体力补满',p:'💎1',k:'energy',d:'体力立即回满'},{i:'❤️',n:'爱心礼包',p:'💎2',k:'hearts',d:'+300爱心'},{i:'🎴',n:'随机萌宠',p:'❤️100',k:'pet',d:'获得1级萌宠'}].forEach(function(x){c.innerHTML+='<div class="shop-card" onclick="buy(\''+x.k+'\')"><div class="si">'+x.i+'</div><div class="sn">'+x.n+'</div><div class="sp">'+x.p+'</div><div style="font-size:12px;color:#bbb">'+x.d+'</div></div>'});
+c.innerHTML+='</div>'
+}
+
+function buy(k){
+if(k==='energy'){if(gd.diamonds<1){toast('钻石不足');return}gd.diamonds--;gd.energy=gd.maxEnergy;toast('体力回满！')}
+else if(k==='hearts'){if(gd.diamonds<2){toast('钻石不足');return}gd.diamonds-=2;gd.hearts+=300;toast('+300❤️！')}
+else if(k==='pet'){if(gd.hearts<100){toast('爱心不足');return}if(gd.board.length>=25){toast('棋盘已满');return}gd.hearts-=100;var t1=[];for(var i=0;i<PETS.length;i++){if(PETS[i].tier===1)t1.push(PETS[i])}var p=t1[Math.floor(Math.random()*t1.length)];gd.board.push({pid:p.id,bid:Date.now()+Math.random()});gd.discovered[p.id]=true;gd.collection[p.id]=(gd.collection[p.id]||0)+1;toast('获得 '+p.emoji+' '+p.name)}
+save();ui();renderBoard();renderShop()
+}
+
+function showTab(t,el){
+var tabs=document.querySelectorAll('.tab');for(var i=0;i<tabs.length;i++)tabs[i].classList.remove('act');el.classList.add('act');
+document.getElementById('gameTab').style.display=t==='game'?'block':'none';
+document.getElementById('collTab').style.display=t==='coll'?'block':'none';
+document.getElementById('rankTab').style.display=t==='rank'?'block':'none';
+document.getElementById('teamTab').style.display=t==='team'?'block':'none';
+document.getElementById('shopTab').style.display=t==='shop'?'block':'none';
+if(t==='coll')renderColl();if(t==='rank')renderRank();if(t==='team')renderTeam();if(t==='shop')renderShop();
+if(t==='game')renderBoard()
+}
+
+// Init
+try{
+if(gd.board.length===0){gd.board.push({pid:'water_1',bid:1});gd.board.push({pid:'water_1',bid:2});gd.board.push({pid:'fire_1',bid:3});gd.discovered['water_1']=true;gd.discovered['fire_1']=true;gd.collection['water_1']=2;gd.collection['fire_1']=1;save();log('Fresh game')}
+renderBoard();ui();
+log('UI rendered');
+}catch(e){log('INIT ERROR: '+e);alert('Error: '+e)}
+
+setInterval(function(){var p=0;for(var i=0;i<gd.board.length;i++){var pet=findPet(gd.board[i].pid);if(pet)p+=pet.produce}if(p>0)gd.hearts+=Math.ceil(p/60);if(gd.energy<gd.maxEnergy)gd.energy+=1/300;gd.energy=Math.min(gd.maxEnergy,Math.round(gd.energy*100)/100);ui();save()},1000);
+</script></body></html>
